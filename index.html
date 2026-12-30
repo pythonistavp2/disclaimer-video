@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Генератор дисклеймер-видео: выберите шаблон, настройте кадр и скачайте готовое видео прямо в браузере. Работает офлайн, файлы никуда не отправляются.">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Генератор дисклеймер-видео</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <rect x="3" y="5" width="18" height="14" rx="3.2"></rect>
+          <path d="M7.5 10.2h9"></path>
+          <path d="M7.5 14h5.5"></path>
+        </svg>
+      </div>
+      <div class="app-heading">
+        <p class="eyebrow">Локальный инструмент · работает офлайн</p>
+        <h1>Генератор дисклеймер-видео</h1>
+        <p class="app-subtitle">Выберите готовый текст или напишите свой, настройте кадр и скачайте короткое видео с дисклеймером. Всё происходит прямо в браузере: без сервера, регистрации и загрузки данных в сеть.</p>
+      </div>
+    </header>
+
+    <noscript>
+      <p class="noscript-note">Для работы генератора нужен включённый JavaScript: на нём построены предпросмотр и запись видео.</p>
+    </noscript>
+
+    <main class="layout">
+      <section class="controls-panel" aria-label="Настройки дисклеймера">
+        <fieldset class="controls-fieldset" id="controlsFieldset">
+          <legend class="sr-only">Настройки дисклеймера</legend>
+
+          <!-- 1. Текст дисклеймера -->
+          <section class="card" aria-labelledby="textCardTitle">
+            <div class="card-head">
+              <span class="step" aria-hidden="true">1</span>
+              <h2 id="textCardTitle">Текст дисклеймера</h2>
+            </div>
+
+            <div class="group" role="radiogroup" aria-labelledby="templateLabel" aria-describedby="templateHint">
+              <span class="group-label" id="templateLabel">Готовый шаблон</span>
+              <p class="group-hint" id="templateHint">Выберите тему — текст подставится в редактор ниже. Его можно изменить под себя.</p>
+              <div class="template-grid">
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="medical" checked>
+                  <span class="chip-body">Медицина/здоровье</span>
+                </label>
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="finance">
+                  <span class="chip-body">Финансы/инвестиции</span>
+                </label>
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="ads">
+                  <span class="chip-body">Реклама/партнёрка</span>
+                </label>
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="adult">
+                  <span class="chip-body">18+</span>
+                </label>
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="ai">
+                  <span class="chip-body">ИИ-контент</span>
+                </label>
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="opinion">
+                  <span class="chip-body">Мнение автора</span>
+                </label>
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="offer">
+                  <span class="chip-body">Не оферта</span>
+                </label>
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="education">
+                  <span class="chip-body">Обучение/курсы</span>
+                </label>
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="giveaway">
+                  <span class="chip-body">Розыгрыш/конкурс</span>
+                </label>
+                <label class="chip-option">
+                  <input class="sr-only" type="radio" name="template" value="custom">
+                  <span class="chip-body">Свой текст</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="text-editor">
+              <label class="field-label" for="disclaimerText">Текст на видео <span class="optional">до 2000 символов</span></label>
+              <textarea id="disclaimerText" name="disclaimerText" rows="5" maxlength="2000" spellcheck="true" placeholder="Напишите свой текст дисклеймера…" aria-describedby="textMessage charCount fitInfo">Материал носит информационный характер и не является медицинской рекомендацией. Не занимайтесь самолечением — обратитесь к врачу.</textarea>
+              <div class="meta-row">
+                <output id="charCount" for="disclaimerText">0 символов</output>
+                <span class="meta-dot" aria-hidden="true">·</span>
+                <span id="fitInfo" class="fit-info">Шрифт: —</span>
+              </div>
+              <p id="textMessage" class="field-message" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <!-- 2. Параметры видео -->
+          <section class="card" aria-labelledby="videoCardTitle">
+            <div class="card-head">
+              <span class="step" aria-hidden="true">2</span>
+              <h2 id="videoCardTitle">Параметры видео</h2>
+            </div>
+
+            <div class="group" role="group" aria-labelledby="durationLabel">
+              <span class="group-label" id="durationLabel">Длительность</span>
+              <div class="preset-row" id="durationPresets">
+                <button class="preset-btn" type="button" data-duration="3" aria-pressed="false">3 сек</button>
+                <button class="preset-btn" type="button" data-duration="5" aria-pressed="false">5 сек</button>
+                <button class="preset-btn" type="button" data-duration="10" aria-pressed="true">10 сек</button>
+                <button class="preset-btn" type="button" data-duration="15" aria-pressed="false">15 сек</button>
+                <button class="preset-btn" type="button" data-duration="20" aria-pressed="false">20 сек</button>
+                <button class="preset-btn" type="button" data-duration="30" aria-pressed="false">30 сек</button>
+                <button class="preset-btn" type="button" data-duration="60" aria-pressed="false">60 сек</button>
+              </div>
+              <div class="custom-duration">
+                <label class="field-label" for="durationCustom">Своё значение</label>
+                <div class="input-wrap">
+                  <input id="durationCustom" name="durationCustom" type="number" inputmode="numeric" min="1" max="300" step="1" value="10" aria-describedby="durationError">
+                  <span class="input-suffix" aria-hidden="true">сек</span>
+                </div>
+              </div>
+              <p id="durationError" class="field-message is-error" role="alert" hidden></p>
+            </div>
+
+            <div class="group" role="radiogroup" aria-labelledby="aspectLabel">
+              <span class="group-label" id="aspectLabel">Формат кадра</span>
+              <div class="option-grid aspect-grid">
+                <label class="option-card aspect-card">
+                  <input class="sr-only" type="radio" name="aspect" value="16x9">
+                  <span class="option-body">
+                    <span class="aspect-icon" aria-hidden="true"><span class="aspect-shape shape-16x9"></span></span>
+                    <span class="option-title">16:9</span>
+                    <span class="option-sub">1280×720</span>
+                  </span>
+                </label>
+                <label class="option-card aspect-card">
+                  <input class="sr-only" type="radio" name="aspect" value="9x16" checked>
+                  <span class="option-body">
+                    <span class="aspect-icon" aria-hidden="true"><span class="aspect-shape shape-9x16"></span></span>
+                    <span class="option-title">9:16</span>
+                    <span class="option-sub">720×1280</span>
+                  </span>
+                </label>
+                <label class="option-card aspect-card">
+                  <input class="sr-only" type="radio" name="aspect" value="1x1">
+                  <span class="option-body">
+                    <span class="aspect-icon" aria-hidden="true"><span class="aspect-shape shape-1x1"></span></span>
+                    <span class="option-title">1:1</span>
+                    <span class="option-sub">1080×1080</span>
+                  </span>
+                </label>
+                <label class="option-card aspect-card">
+                  <input class="sr-only" type="radio" name="aspect" value="4x5">
+                  <span class="option-body">
+                    <span class="aspect-icon" aria-hidden="true"><span class="aspect-shape shape-4x5"></span></span>
+                    <span class="option-title">4:5</span>
+                    <span class="option-sub">1080×1350</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="group" role="radiogroup" aria-labelledby="formatLabel" aria-describedby="formatMessage">
+              <span class="group-label" id="formatLabel">Формат файла</span>
+              <div class="option-grid format-grid">
+                <label class="option-card format-card">
+                  <input class="sr-only" type="radio" name="videoFormat" value="webm" checked>
+                  <span class="option-body">
+                    <span class="format-top">
+                      <span class="option-title">WebM</span>
+                      <span class="tag">по умолчанию</span>
+                    </span>
+                    <span class="option-sub">VP9 или VP8 · компактный файл</span>
+                    <span class="option-warning" data-unsupported hidden>не поддерживается этим браузером</span>
+                  </span>
+                </label>
+                <label class="option-card format-card">
+                  <input class="sr-only" type="radio" name="videoFormat" value="mp4">
+                  <span class="option-body">
+                    <span class="format-top">
+                      <span class="option-title">MP4</span>
+                      <span class="tag tag-muted">H.264</span>
+                    </span>
+                    <span class="option-sub">Если браузер умеет записывать MP4</span>
+                    <span class="option-warning" data-unsupported hidden>не поддерживается этим браузером</span>
+                  </span>
+                </label>
+              </div>
+              <p id="formatMessage" class="field-message is-error" role="status" hidden></p>
+            </div>
+          </section>
+
+          <!-- 3. Оформление -->
+          <section class="card" aria-labelledby="styleCardTitle">
+            <div class="card-head">
+              <span class="step" aria-hidden="true">3</span>
+              <h2 id="styleCardTitle">Оформление</h2>
+            </div>
+
+            <div class="group" role="radiogroup" aria-labelledby="themeLabel">
+              <span class="group-label" id="themeLabel">Тема фона</span>
+              <div class="theme-grid">
+                <label class="theme-option">
+                  <input class="sr-only" type="radio" name="theme" value="dark" checked>
+                  <span class="theme-body">
+                    <span class="theme-swatch" data-theme-swatch="dark" aria-hidden="true"></span>
+                    <span class="theme-name">Тёмная</span>
+                  </span>
+                </label>
+                <label class="theme-option">
+                  <input class="sr-only" type="radio" name="theme" value="light">
+                  <span class="theme-body">
+                    <span class="theme-swatch" data-theme-swatch="light" aria-hidden="true"></span>
+                    <span class="theme-name">Светлая</span>
+                  </span>
+                </label>
+                <label class="theme-option">
+                  <input class="sr-only" type="radio" name="theme" value="accent">
+                  <span class="theme-body">
+                    <span class="theme-swatch" data-theme-swatch="accent" aria-hidden="true"></span>
+                    <span class="theme-name">Акцентная</span>
+                  </span>
+                </label>
+                <label class="theme-option">
+                  <input class="sr-only" type="radio" name="theme" value="emerald">
+                  <span class="theme-body">
+                    <span class="theme-swatch" data-theme-swatch="emerald" aria-hidden="true"></span>
+                    <span class="theme-name">Изумруд</span>
+                  </span>
+                </label>
+                <label class="theme-option">
+                  <input class="sr-only" type="radio" name="theme" value="sunset">
+                  <span class="theme-body">
+                    <span class="theme-swatch" data-theme-swatch="sunset" aria-hidden="true"></span>
+                    <span class="theme-name">Закат</span>
+                  </span>
+                </label>
+                <label class="theme-option">
+                  <input class="sr-only" type="radio" name="theme" value="graphite">
+                  <span class="theme-body">
+                    <span class="theme-swatch" data-theme-swatch="graphite" aria-hidden="true"></span>
+                    <span class="theme-name">Графит</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="switch-list">
+              <label class="switch-row" for="showTimer">
+                <input class="sr-only" type="checkbox" id="showTimer" name="showTimer" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span class="switch-text">
+                  <span class="switch-title">Полоса-таймер</span>
+                  <span class="switch-desc">Тонкая полоса внизу кадра заполняется за длительность ролика.</span>
+                </span>
+              </label>
+              <label class="switch-row" for="fadeIn">
+                <input class="sr-only" type="checkbox" id="fadeIn" name="fadeIn" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span class="switch-text">
+                  <span class="switch-title">Плавное появление текста</span>
+                  <span class="switch-desc">Fade-in примерно за 0,5 секунды в начале ролика.</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="group">
+              <span class="group-label">Своя картинка-фон <span class="optional">необязательно</span></span>
+              <input class="sr-only" type="file" id="bgImage" name="bgImage" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="imageStatus">
+              <label class="file-drop" id="fileDrop" for="bgImage">
+                <span class="file-drop-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <path d="M12 16V4"></path>
+                    <path d="m7 9 5-5 5 5"></path>
+                    <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path>
+                  </svg>
+                </span>
+                <span class="file-drop-text">
+                  <strong>Выбрать картинку-фон</strong>
+                  <small>JPG, PNG, WebP или GIF · до 25 МБ и 40 Мп · обрабатывается локально, без отправки в сеть</small>
+                </span>
+              </label>
+              <div class="image-row">
+                <p id="imageStatus" class="image-status" role="status" aria-live="polite">Используется тема оформления.</p>
+                <button class="btn btn-ghost btn-small" type="button" id="removeImageBtn" hidden>Убрать фон</button>
+              </div>
+            </div>
+          </section>
+        </fieldset>
+      </section>
+
+      <aside class="card preview-panel" aria-labelledby="previewTitle">
+        <div class="preview-head">
+          <div>
+            <p class="eyebrow eyebrow-compact">Результат</p>
+            <h2 id="previewTitle">Превью кадра</h2>
+          </div>
+          <span class="meta-pill" id="frameMeta">9:16 · 720×1280</span>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="previewCanvas" width="720" height="1280" aria-label="Предпросмотр кадра с дисклеймером"></canvas>
+            <div class="rec-badge" id="recBadge" hidden aria-hidden="true">
+              <span class="rec-dot"></span>
+              <span>REC</span>
+              <span id="recBadgeTime">0:00</span>
+            </div>
+          </div>
+        </div>
+        <p class="preview-caption">Превью в реальном времени: в видео попадёт этот же кадр, отрисованный в полном разрешении.</p>
+
+        <div class="download-box">
+          <button class="btn btn-primary btn-download" id="downloadBtn" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M12 4v11"></path>
+              <path d="m7 10 5 5 5-5"></path>
+              <path d="M5 19h14"></path>
+            </svg>
+            <span id="downloadBtnLabel">Скачать видео — 10 сек</span>
+          </button>
+          <p class="file-hint">Файл: <code id="fileNameHint">disclaimer-10s-9x16.webm</code></p>
+
+          <div class="progress-panel" id="progressPanel" hidden>
+            <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Прогресс записи видео" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="progressPercent">0%</span>
+              <span id="progressRemaining">Осталось 10 сек</span>
+            </div>
+            <button class="btn btn-ghost btn-small cancel-record-btn" id="cancelRecordBtn" type="button" hidden>Отменить запись</button>
+          </div>
+
+          <p id="recordStatus" class="record-status" role="status" aria-live="polite"></p>
+          <p id="recordingNote" class="recording-note">Видео записывается в реальном времени: 10 сек ролика = 10 сек ожидания. Не скрывайте вкладку, не сворачивайте окно и не переключайтесь в другое приложение — запись прервётся.</p>
+
+          <div class="utility-actions">
+            <button class="btn btn-secondary" id="pngBtn" type="button">Скачать PNG-кадр</button>
+            <button class="btn btn-secondary" id="copyBtn" type="button">Скопировать текст</button>
+          </div>
+          <p id="utilityStatus" class="utility-status" role="status" aria-live="polite"></p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-footer">Всё работает локально в вашем браузере: текст, картинки и видео никуда не отправляются и не сохраняются на сервере.</footer>
+  </div>
+</body>
+</html>
